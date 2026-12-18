@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>말의 온도 - 존중 퀘스트</title>
+<meta name="description" content="학교 생활 속 장면에서 말을 골라 보며 존중하는 말하기를 연습하는 게임">
+<style>
+:root{--bg:#10162f;--card:#1b2347;--card2:#242e5c;--ink:#f3f5ff;--mut:#a9b2da;--ok:#3ddc97;--bad:#ff6b6b;--warn:#ffc857;--acc:#6c8cff}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(1200px 600px at 50% -10%,#26337a 0,var(--bg) 60%);color:var(--ink);font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif;min-height:100vh;line-height:1.55}
+.wrap{max-width:720px;margin:0 auto;padding:18px 16px 60px}
+h1{font-size:2rem;margin:.2em 0}
+.card{background:var(--card);border-radius:18px;padding:20px;margin:14px 0;box-shadow:0 8px 24px #0006}
+.btn{display:block;width:100%;text-align:left;background:var(--card2);color:var(--ink);border:2px solid transparent;border-radius:14px;padding:14px 16px;margin:10px 0;font-size:1rem;cursor:pointer;font-family:inherit}
+.btn:hover:not(:disabled){border-color:var(--acc)}
+.btn:disabled{cursor:default}
+.btn.good{border-color:var(--ok);background:#173d33}
+.btn.bad{border-color:var(--bad);background:#442633}
+.btn.mid{border-color:var(--warn);background:#43391f}
+.primary{background:var(--acc);text-align:center;font-weight:700;border-radius:14px}
+.primary:hover:not(:disabled){background:#86a0ff;border-color:transparent}
+.top{display:flex;gap:10px;align-items:center;justify-content:space-between;font-size:.9rem;color:var(--mut)}
+.meter{height:16px;background:#0008;border-radius:99px;overflow:hidden;margin:6px 0 2px}
+.meter i{display:block;height:100%;width:50%;background:linear-gradient(90deg,#ff6b6b,#ffc857,#3ddc97);transition:width .5s}
+.scene{font-size:3rem;text-align:center}
+.say{background:#0007;border-left:5px solid var(--acc);padding:12px 14px;border-radius:10px;margin:12px 0;font-size:1.05rem}
+.mask{color:var(--bad);font-weight:700}
+.fb{margin-top:10px;padding:12px 14px;border-radius:12px;background:#0007;font-size:.97rem}
+.tag{display:inline-block;font-size:.78rem;padding:2px 10px;border-radius:99px;background:var(--acc);color:#fff;margin-bottom:6px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:520px){.grid{grid-template-columns:1fr}h1{font-size:1.6rem}}
+.mut{color:var(--mut)}
+.big{font-size:2.6rem;text-align:center;margin:0}
+.center{text-align:center}
+.badge{display:inline-block;padding:6px 12px;border-radius:99px;background:var(--card2);margin:4px;font-size:.9rem}
+small{color:var(--mut)}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<script>
+// ===== 게임 데이터 =====
+// score: 선택이 관계 신뢰도에 주는 변화. 욕설은 직접 보이지 않고 ** 로 가린다.
+const SCENES = [
+{
+ id:"hall", icon:"🏫", title:"복도에서 친구와 장난칠 때",
+ intro:"쉬는 시간 복도. 친한 친구 민준이가 뒤에서 내 가방을 툭 쳐서 들고 있던 물병이 떨어졌어요.",
+ steps:[
+  {npc:"민준", line:"어, 미안! 장난이었는데 ㅋㅋ", ask:"어떻게 말할까요?",
+   opts:[
+    {t:"야 **! 죽을래? 똑바로 안 봐?", s:-2, r:"민준이가 웃음이 사라진 채 굳었어요. 주변 친구들도 분위기를 살펴요.", w:"장난이어도 욕과 위협은 상대를 놀라게 하고, 친한 사이일수록 상처가 오래 남아요."},
+    {t:"아, 놀랐잖아. 다음엔 말하고 건드려 줘.", s:2, r:"민준이가 \"알았어, 미안~\" 하며 물병을 주워 줘요.", w:"감정(놀람)과 부탁(말하고 건드리기)을 함께 말하면 친구가 고치기 쉬워요."},
+    {t:"(아무 말 없이 노려보고 지나간다)", s:-1, r:"민준이는 내가 화났는지 몰라서 어색해졌어요.", w:"말하지 않으면 상대가 이유를 모르고 오해가 쌓여요. 짧게라도 표현해 보세요."}]},
+  {npc:"나", line:"(이번엔 내가 민준이를 놀려 주고 싶은 순간)", ask:"장난을 칠 때 가장 좋은 방법은?",
+   opts:[
+    {t:"야 둔탱이~ 너 진짜 느리다 ㅋㅋ (큰 소리로)", s:-1, r:"민준이가 웃긴 했지만 주변 시선에 표정이 굳었어요.", w:"여러 사람 앞에서 약점을 건드리는 장난은 상대가 웃어도 속상할 수 있어요."},
+    {t:"민준아, 어제 그 게임 같이 할래?", s:2, r:"민준이가 신나서 대답해요. 둘 다 기분이 좋아졌어요.", w:"서로 웃을 수 있는 장난이 진짜 장난이에요. 상대가 즐거워야 해요."},
+    {t:"장난인데 왜 화내? 쫄지 마라 ㅋㅋ", s:-2, r:"민준이가 \"그만해\" 하고 자리를 떠났어요.", w:"\"장난인데\"는 사과가 아니에요. 상대가 싫다고 하면 바로 멈추는 게 기본이에요."}]}
+ ],
+ mission:{rough:"**, 뭐 하냐? 길 막지 마!", ask:"친구가 길을 막고 있을 때, 존중하는 말로 바꿔 보세요.",
+  opts:[{t:"잠깐만, 지나갈게!", ok:true, w:"짧고 분명하면서 공격하지 않아요."},{t:"눈이 없냐? 비켜.", ok:false, w:"비꼬는 말도 거친 말이에요."},{t:"아 짜증나게 왜 거기 서 있어", ok:false, w:"짜증을 상대 탓으로 돌리는 말투예요."}]}
+},
+{
+ id:"teacher", icon:"👩‍🏫", title:"선생님께 지적받았을 때",
+ intro:"수업 시간에 몰래 휴대폰을 보다가 선생님께 걸렸어요. 선생님이 조용히 말씀하세요. \"휴대폰은 가방에 넣으렴.\"",
+ steps:[
+  {npc:"선생님", line:"지금은 수업 중이야. 휴대폰은 넣어 줄래?", ask:"바로 이어서 어떻게 대답할까요?",
+   opts:[
+    {t:"아 왜요? 다른 애들도 하는데요.", s:-1, r:"선생님이 한숨을 쉬세요. 분위기가 무거워졌어요.", w:"\"다른 애들도\"는 변명으로 들려 대화가 길어져요. 먼저 인정하면 빨리 끝나요."},
+    {t:"네, 죄송해요. 바로 넣을게요.", s:2, r:"선생님이 \"고마워\" 하며 수업을 이어 가세요.", w:"짧게 인정하고 바로 행동하면 존중이 가장 잘 전달돼요."},
+    {t:"(들리게) 아 **, 재수 없게 나만 걸리네.", s:-3, r:"교실이 조용해졌고, 선생님의 표정이 달라졌어요.", w:"혼잣말이어도 들리면 무례예요. 지적 하나가 큰 문제로 커질 수 있어요."}]},
+  {npc:"나", line:"(수업 끝, 억울한 마음이 남아 있어요)", ask:"하고 싶은 말이 있다면?",
+   opts:[
+    {t:"선생님, 아까 속상했는데 저도 잘못한 건 알아요. 다음엔 조심할게요.", s:2, r:"선생님이 \"말해 줘서 고맙다\"며 웃으세요.", w:"감정과 반성을 함께 말하면 어른도 마음을 열어요."},
+    {t:"친구들에게 선생님 흉을 본다.", s:-2, r:"소문이 돌아 신뢰가 더 떨어졌어요.", w:"뒤에서 하는 험담은 결국 돌아와요. 직접 말하는 게 낫습니다."},
+    {t:"그냥 아무 일도 없던 것처럼 한다.", s:0, r:"큰 문제는 없지만 마음의 찜찜함은 남아요.", w:"무난하지만, 짧은 인사 한마디가 있으면 관계가 더 좋아져요."}]}
+ ],
+ mission:{rough:"아 쌤 왜 나한테만 그래요?", ask:"억울할 때 선생님께 하는 말로 바꿔 보세요.",
+  opts:[{t:"선생님, 저도 이유를 알고 싶은데 설명해 주실 수 있을까요?", ok:true, w:"궁금함을 정중하게 질문으로 바꿨어요."},{t:"쌤 진짜 너무하네요.", ok:false, w:"평가와 비난이 들어 있어요."},{t:"됐어요, 말 안 할래요.", ok:false, w:"대화를 닫아 버리는 말이에요."}]}
+},
+{
+ id:"nick", icon:"🤭", title:"친구 외모나 별명으로 장난칠 때",
+ intro:"점심시간. 친구 지호가 새로 한 머리를 다들 신기해해요. 한 친구가 \"야, 대걸레 같다 ㅋㅋ\"라고 말하자 몇몇이 웃어요.",
+ steps:[
+  {npc:"친구들", line:"(지호 표정이 살짝 굳었다.)", ask:"나는 어떻게 할까요?",
+   opts:[
+    {t:"나도 같이 웃으며 별명을 더 붙인다.", s:-3, r:"지호가 조용히 머리를 가렸어요. 웃음 뒤에 상처가 남았어요.", w:"여럿이 하면 놀림이 괴롭힘이 될 수 있어요. 웃음은 동의로 읽혀요."},
+    {t:"\"새 머리 잘 어울린다. 어디서 했어?\" 하고 말을 돌린다.", s:2, r:"지호 표정이 풀리고 분위기가 좋아졌어요.", w:"분위기를 바꾸는 한마디가 큰 힘이 돼요."},
+    {t:"못 들은 척 급식만 먹는다.", s:-1, r:"지호는 누구도 자기 편이 아니라고 느꼈어요.", w:"방관도 상처를 키울 수 있어요. 작은 반응만으로 달라져요."}]},
+  {npc:"나", line:"(지호가 \"그만해 줘\"라고 작게 말했는데, 한 친구가 계속한다.)", ask:"나는?",
+   opts:[
+    {t:"\"지호가 싫다잖아. 그만하자.\" 하고 분명히 말한다.", s:3, r:"그 친구가 머쓱해하며 멈췄어요. 지호가 고마워해요.", w:"싫다는 말은 바로 멈춤의 신호예요. 곁에서 거들면 용기가 돼요."},
+    {t:"\"야 너도 별명 있잖아 ㅋㅋ\" 하고 맞받아 놀린다.", s:-2, r:"싸움처럼 번졌어요.", w:"놀림에 놀림으로 맞서면 더 커져요."},
+    {t:"나중에 지호에게 조용히 괜찮냐고 메시지를 보낸다.", s:1, r:"지호가 \"고마워\"라고 답했어요.", w:"뒤늦은 위로도 의미가 있지만, 그 자리에서의 한마디가 더 큰 힘이 돼요."}]}
+ ],
+ mission:{rough:"야 너 얼굴 왜 그러냐 ㅋㅋ 웃기게 생겼네", ask:"친구의 외모에 대해 말하고 싶을 때 바꿔 보세요.",
+  opts:[{t:"오늘 기분 좋아 보인다!", ok:true, w:"외모 평가 없이 상대의 상태를 다정하게 말했어요."},{t:"장난이야, 웃자고 한 말이지~", ok:false, w:"변명이에요. 처음부터 외모 평가는 피하는 게 좋아요."},{t:"솔직히 좀 이상하긴 해.", ok:false, w:"솔직함과 무례함은 달라요."}]}
+},
+{
+ id:"chat", icon:"💬", title:"단톡방과 온라인 게임 채팅",
+ intro:"게임 중 팀원이 실수로 우리 팀이 졌어요. 채팅창에는 다들 화난 말이 올라오고 있어요.",
+ steps:[
+  {npc:"채팅창", line:"팀원: 와 ** 진짜 못한다 ㅋㅋ 접어라", ask:"나도 채팅을 쓴다면?",
+   opts:[
+    {t:"ㅇㅈ ㅋㅋ 쟤 때문에 졌네.", s:-3, r:"팀원이 나가 버렸고 팀 분위기가 깨졌어요.", w:"문자는 표정이 안 보여서 더 날카롭게 느껴져요. 한 줄이 기록으로 남아요."},
+    {t:"괜찮아, 다음 판은 이렇게 해 보자!", s:2, r:"팀원이 \"넵 고마워요\"라고 답했어요.", w:"실수를 탓하기보다 다음 행동을 제안하면 팀이 같이 성장해요."},
+    {t:"(채팅을 끄고 말없이 게임만 한다)", s:0, r:"다툼은 피했지만 팀 분위기는 그대로예요.", w:"휘말리지 않는 것도 좋아요. 한마디 보태면 더 좋았을 거예요."}]},
+  {npc:"단톡방", line:"단톡방에서 한 친구가 자기 사진을 올렸는데 누군가 놀리는 캡처를 돌리고 있어요.", ask:"나는?",
+   opts:[
+    {t:"ㅋㅋ 이거 웃기다 하고 이모티콘만 단다.", s:-2, r:"그 친구가 방에서 나가 버렸어요.", w:"반응 한 번도 놀림에 힘을 보태는 일이 될 수 있어요."},
+    {t:"\"이런 캡처는 올리지 말자.\" 하고 따로 그 친구에게 연락한다.", s:3, r:"그 친구가 큰 위로를 받았어요.", w:"공개 대응이 어려우면 개인 연락으로 편이 되어 줄 수 있어요."},
+    {t:"캡처를 다른 방에 퍼 나른다.", s:-3, r:"일이 커져 학교 상담까지 갔어요.", w:"퍼 나르기는 책임이 따르는 행동이에요."}]}
+ ],
+ mission:{rough:"**, 너 땜에 졌잖아 ㅡㅡ", ask:"게임에서 졌을 때 팀원에게 쓸 말로 바꿔 보세요.",
+  opts:[{t:"아쉽다, 다음엔 같이 조심해 보자.", ok:true, w:"결과를 아쉬워하되 탓하지 않았어요."},{t:"뭐 어쩔 수 없지 ㅋ 네가 그렇지.", ok:false, w:"비꼬는 말은 욕만큼 아파요."},{t:"그냥 접자 진짜.", ok:false, w:"포기를 강요하는 말이에요."}]}
+},
+{
+ id:"anger", icon:"🔥", title:"화가 났을 때 감정을 말로 표현하기",
+ intro:"모둠 활동에서 친구가 내 의견을 무시하고 자기 마음대로 정했어요. 얼굴이 뜨거워지고 있어요.",
+ steps:[
+  {npc:"나", line:"(화가 올라온다. 지금 어떻게 할까?)", ask:"가장 도움이 되는 첫 행동은?",
+   opts:[
+    {t:"숨을 크게 세 번 쉬고 나서 말한다.", s:2, r:"감정이 조금 가라앉았어요.", w:"화를 느끼는 건 자연스러워요. 말하기 전에 잠깐 멈추는 연습이 중요해요."},
+    {t:"\"야 **, 네 마음대로야?\" 하고 소리친다.", s:-3, r:"모둠이 얼어붙고 다툼이 시작됐어요.", w:"소리와 욕은 상대를 방어하게 만들어 문제 해결이 멀어져요."},
+    {t:"책상을 세게 치고 나간다.", s:-2, r:"친구들이 놀랐고 아무도 이유를 몰랐어요.", w:"행동으로 폭발하면 말보다 더 무섭게 느껴져요."}]},
+  {npc:"나", line:"(조금 가라앉았다. 이제 말해 볼 차례)", ask:"어떻게 말할까요?",
+   opts:[
+    {t:"\"내 의견도 들어 주면 좋겠어. 무시당한 기분이야.\"", s:3, r:"친구가 \"아 미안, 말해 줘\" 하고 들어 줘요.", w:"나-전달법(내 느낌 + 바라는 것)은 갈등을 풀어요."},
+    {t:"\"너는 항상 그래. 진짜 이기적이야.\"", s:-2, r:"친구가 \"뭐라고?\" 하며 맞받아쳐요.", w:"\"항상\"과 \"이기적\"은 사람을 공격하는 말이에요."},
+    {t:"\"됐어. 너 마음대로 해.\"", s:-1, r:"친구는 내 마음을 몰라 불편해졌어요.", w:"마음을 숨기면 쌓여요. 한 문장이라도 말해 주세요."}]}
+ ],
+ mission:{rough:"아 **, 너 때문에 열받아!", ask:"내 감정을 정확히 말하는 문장으로 바꿔 보세요.",
+  opts:[{t:"내 말이 무시돼서 속상해.", ok:true, w:"감정을 나의 느낌으로 설명했어요."},{t:"너 진짜 사람 열받게 한다.", ok:false, w:"상대 탓으로 말하는 문장이에요."},{t:"됐어, 말해도 소용없잖아.", ok:false, w:"포기하는 말은 대화를 끊어요."}]}
+},
+{
+ id:"ask", icon:"🙏", title:"선생님께 부탁드릴 때",
+ intro:"내일 병원에 가야 해서 조퇴를 부탁드려야 해요. 선생님이 바쁘게 서류를 정리하고 계세요.",
+ steps:[
+  {npc:"나", line:"(선생님께 다가간다)", ask:"어떻게 시작할까요?",
+   opts:[
+    {t:"\"선생님, 지금 잠깐 말씀드려도 될까요?\"", s:2, r:"선생님이 \"그래, 말해 보렴\" 하고 돌아보세요.", w:"상대의 상황을 먼저 확인하면 부탁이 훨씬 부드러워요."},
+    {t:"\"쌤, 나 내일 조퇴할 거예요.\"", s:-2, r:"선생님이 \"통보야?\" 하며 표정이 어두워졌어요.", w:"부탁이 통보처럼 들리면 거절당하기 쉬워요."},
+    {t:"\"아 쌤 조퇴 좀 시켜 주세요 제발~\"", s:-1, r:"선생님이 난감해하세요.", w:"애원하는 말투보다 이유를 설명하는 게 좋아요."}]},
+  {npc:"선생님", line:"조퇴 이유가 뭐니?", ask:"이유를 말해 볼까요?",
+   opts:[
+    {t:"\"내일 오후에 병원 진료가 있어서요. 서류도 준비할게요.\"", s:3, r:"선생님이 \"알겠다, 잘 다녀와라\" 하고 허락하세요.", w:"이유와 준비를 구체적으로 말하면 믿음이 생겨요."},
+    {t:"\"그냥요. 개인 사정이에요.\"", s:-1, r:"선생님이 더 물어보며 허락이 늦어져요.", w:"사생활이면 \"말씀드리기 어려운 개인 사정\"처럼 정중하게 말해요."},
+    {t:"\"아 몰라요, 안 되면 그냥 갈래요.\"", s:-3, r:"선생님이 크게 실망하세요.", w:"협박처럼 들려요. 부탁이 거절돼도 존중해야 해요."}]}
+ ],
+ mission:{rough:"쌤, 이거 해 줘요. 빨리요!", ask:"부탁을 정중하게 바꿔 보세요.",
+  opts:[{t:"선생님, 바쁘신데 죄송하지만 이것 좀 도와주실 수 있을까요?", ok:true, w:"상황을 배려하고 도움을 요청했어요."},{t:"쌤, 이거 좀 해 줘요 ㅎㅎ", ok:false, w:"반말과 장난 섞인 명령이에요."},{t:"안 해 주시면 어쩔 수 없죠 뭐.", ok:false, w:"압박하는 말이에요."}]}
+},
+{
+ id:"home", icon:"🍚", title:"어른께 인사하고 대답하기",
+ intro:"급식실에서 조리 선생님이 반찬을 더 먹으라고 권하세요. 마침 친구와 이야기하다가 급해서 대충 대답하고 싶은 순간이에요.",
+ steps:[
+  {npc:"조리 선생님", line:"좀 더 먹을래? 많이 먹어야지.", ask:"어떻게 대답할까요?",
+   opts:[
+    {t:"\"아니요, 괜찮아요. 감사합니다!\"", s:2, r:"선생님이 웃으며 \"맛있게 먹어\" 하세요.", w:"거절할 때도 감사 인사를 붙이면 따뜻해져요."},
+    {t:"\"아 됐어요.\" 하고 돌아선다.", s:-2, r:"선생님이 서운한 표정이에요.", w:"짧은 거절도 말투에 따라 무시처럼 들려요."},
+    {t:"\"그건 별로예요, 맛없어요.\"", s:-1, r:"선생님이 서운해하세요.", w:"음식 평가는 만든 사람에겐 상처가 될 수 있어요."}]},
+  {npc:"나", line:"(식사 후 식판을 반납하며)", ask:"마지막 인사는?",
+   opts:[
+    {t:"\"잘 먹었습니다. 감사합니다!\"", s:2, r:"선생님이 환하게 웃으세요.", w:"감사 인사 한마디가 하루를 바꿔요."},
+    {t:"말없이 식판만 놓고 간다.", s:-1, r:"선생님이 쓸쓸해하세요.", w:"무뚝뚝한 태도는 무례처럼 보일 수 있어요."},
+    {t:"\"야, 잔반 어디다 버려요?\"", s:-2, r:"선생님이 조용히 알려 주셨지만 표정이 굳었어요.", w:"어른께 반말은 존중이 없는 말로 느껴져요. \"어디에 버리면 되나요?\"라고 해요."}]}
+ ],
+ mission:{rough:"아 ㅇㅇ 알았어, 됐거든요?", ask:"어른께 대답할 때 쓸 말로 바꿔 보세요.",
+  opts:[{t:"네, 알겠습니다. 감사합니다.", ok:true, w:"짧고 정중해요."},{t:"네네~ 알았다고요.", ok:false, w:"귀찮은 느낌이 묻어나요."},{t:"그건 제가 알아서 할게요.", ok:false, w:"거절은 이유와 감사를 함께 붙여 보세요."}]}
+}
+];
+
+// ===== 상태 =====
+const KEY="respectQuestBest";
+let state;
+const $=s=>document.querySelector(s);
+const app=$("#app");
+function clamp(n){return Math.max(0,Math.min(100,n))}
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function esc(s){return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}
+function maskText(s){return esc(s).replace(/\*\*/g,'<span class="mask">**</span>')}
+
+function best(){try{return +localStorage.getItem(KEY)||0}catch(e){return 0}}
+function saveBest(v){try{if(v>best())localStorage.setItem(KEY,v)}catch(e){}}
+
+function start(){
+  state={sceneIdx:0,stepIdx:0,trust:50,xp:0,missionOk:0,log:[],phase:"intro"};
+  renderTitle();
+}
+function renderTitle(){
+  app.innerHTML=`
+  <div class="card center">
+    <p class="big">🌡️</p>
+    <h1>말의 온도</h1>
+    <p class="mut">존중 퀘스트 · 같은 상황, 다른 말 한마디</p>
+    <p>학교 생활 속 ${SCENES.length}가지 장면에서 말을 골라 보세요.<br>선택에 따라 <b>신뢰 온도</b>가 올라가거나 내려가요. 정답은 하나가 아니라, <b>상대가 어떻게 느낄까</b>를 생각하는 거예요.</p>
+    <p><small>※ 거친 말은 <span class="mask">**</span> 로 가려져 있어요. 기록은 이 기기 안에만 남고 서버로 보내지 않아요.</small></p>
+    <button class="btn primary" id="go">게임 시작</button>
+    ${best()?`<p class="mut">내 최고 신뢰 온도: <b>${best()}°</b></p>`:""}
+  </div>`;
+  $("#go").onclick=()=>{state.phase="intro";renderScene()};
+}
+function header(){
+  const sc=SCENES[state.sceneIdx];
+  return `<div class="top"><span>장면 ${state.sceneIdx+1} / ${SCENES.length}</span><span>🌡️ 신뢰 온도 ${state.trust}°</span></div>
+  <div class="meter"><i style="width:${state.trust}%"></i></div>`;
+}
+function renderScene(){
+  const sc=SCENES[state.sceneIdx];
+  if(state.phase==="intro"){
+    app.innerHTML=header()+`<div class="card"><div class="scene">${sc.icon}</div><h2 class="center">${sc.title}</h2><p>${esc(sc.intro)}</p><button class="btn primary" id="n">시작하기</button></div>`;
+    $("#n").onclick=()=>{state.phase="step";state.stepIdx=0;renderScene()};
+  }else if(state.phase==="step"){renderStep()}
+  else if(state.phase==="mission"){renderMission()}
+}
+function renderStep(){
+  const sc=SCENES[state.sceneIdx], st=sc.steps[state.stepIdx];
+  const opts=shuffle(st.opts);
+  app.innerHTML=header()+`<div class="card"><span class="tag">${sc.icon} ${sc.title} · ${state.stepIdx+1}/${sc.steps.length}</span>
+   <div class="say"><b>${esc(st.npc)}</b><br>${maskText(st.line)}</div>
+   <p><b>${esc(st.ask)}</b></p><div id="opts"></div><div id="fb"></div></div>`;
+  const box=$("#opts");
+  opts.forEach(o=>{
+    const b=document.createElement("button");b.className="btn";b.innerHTML=maskText(o.t);
+    b.onclick=()=>pick(o,b,box);box.appendChild(b);
+  });
+}
+function pick(o,btn,box){
+  [...box.children].forEach(x=>x.disabled=true);
+  btn.classList.add(o.s>=2?"good":o.s>=0?"mid":"bad");
+  state.trust=clamp(state.trust+o.s*6);
+  state.xp+=Math.max(0,o.s)*10;
+  const sc=SCENES[state.sceneIdx];
+  state.log.push({scene:sc.title,choice:o.t,s:o.s,w:o.w});
+  const sign=o.s>0?`+${o.s*6}°`:o.s<0?`${o.s*6}°`:"±0°";
+  const mood=o.s>=2?"😊":o.s>=0?"😐":"😟";
+  $("#fb").innerHTML=`<div class="fb">${mood} ${esc(o.r)}<br><br>💡 <b>왜일까요?</b> ${esc(o.w)}<br><small>신뢰 온도 ${sign}</small></div><button class="btn primary" id="nx">다음</button>`;
+  document.querySelector(".meter i").style.width=state.trust+"%";
+  document.querySelector(".top span:last-child").textContent=`🌡️ 신뢰 온도 ${state.trust}°`;
+  $("#nx").onclick=()=>{
+    if(state.stepIdx+1<sc.steps.length){state.stepIdx++;renderStep()}
+    else{state.phase="mission";renderScene()}
+  };
+}
+function renderMission(){
+  const sc=SCENES[state.sceneIdx], m=sc.mission;
+  app.innerHTML=header()+`<div class="card"><span class="tag">✏️ 말 바꾸기 미션</span>
+   <div class="say"><b>거친 말</b><br>${maskText(m.rough)}</div>
+   <p><b>${esc(m.ask)}</b></p><div id="opts"></div><div id="fb"></div></div>`;
+  const box=$("#opts");
+  shuffle(m.opts).forEach(o=>{
+    const b=document.createElement("button");b.className="btn";b.innerHTML=maskText(o.t);
+    b.onclick=()=>{
+      [...box.children].forEach(x=>x.disabled=true);
+      b.classList.add(o.ok?"good":"bad");
+      if(o.ok){state.missionOk++;state.xp+=20;state.trust=clamp(state.trust+4)}
+      [...box.children].forEach(x=>{const mo=m.opts.find(q=>maskText(q.t)===x.innerHTML);if(mo&&mo.ok)x.classList.add("good")});
+      $("#fb").innerHTML=`<div class="fb">${o.ok?"🎉 좋아요!":"🤔 조금 아쉬워요."} ${esc(o.w)}</div><button class="btn primary" id="nx">${state.sceneIdx+1<SCENES.length?"다음 장면":"결과 보기"}</button>`;
+      document.querySelector(".meter i").style.width=state.trust+"%";
+      document.querySelector(".top span:last-child").textContent=`🌡️ 신뢰 온도 ${state.trust}°`;
+      $("#nx").onclick=()=>{
+        if(state.sceneIdx+1<SCENES.length){state.sceneIdx++;state.phase="intro";renderScene()}
+        else renderResult();
+      };
+    };
+    box.appendChild(b);
+  });
+}
+function renderResult(){
+  saveBest(state.trust);
+  const t=state.trust;
+  const [title,msg]=t>=85?["🌟 따뜻한 말의 달인","말 한마디로 분위기를 바꾸는 사람이에요. 주변을 편안하게 해 주는 힘이 있어요."]
+   :t>=65?["😊 존중 있는 친구","대체로 상대의 마음을 잘 생각하고 있어요. 한 단계만 더 연습하면 완벽해요."]
+   :t>=40?["🙂 연습 중인 모험가","좋은 선택도 있었고 아쉬운 선택도 있었어요. 아래 되돌아보기를 읽고 다시 도전해 보세요."]
+   :["🌱 이제 시작이에요","괜찮아요. 말은 연습으로 달라져요. 아래에서 왜 아쉬웠는지 확인해 보세요."];
+  const weak=state.log.filter(l=>l.s<0).slice(0,5);
+  app.innerHTML=`<div class="card center"><p class="big">🌡️ ${t}°</p><h1>${title}</h1><p>${msg}</p>
+   <span class="badge">경험치 ${state.xp}XP</span><span class="badge">말 바꾸기 ${state.missionOk}/${SCENES.length}</span></div>
+   <div class="card"><h3>되돌아보기</h3>${weak.length?weak.map(l=>`<div class="fb"><small>${esc(l.scene)}</small><br>❌ ${maskText(l.choice)}<br>💡 ${esc(l.w)}</div>`).join(""):"<p>아쉬운 선택이 하나도 없었어요! 대단해요 👏</p>"}</div>
+   <div class="card"><h3>오늘의 약속 3가지</h3><p>1. 말하기 전에 <b>숨 한 번</b>, 화가 나도 멈추기<br>2. <b>"나는 ~해서 속상해"</b>처럼 내 마음으로 말하기<br>3. 웃자고 한 말도 <b>상대가 싫다면 바로 멈추기</b></p></div>
+   <button class="btn primary" id="again">다시 하기</button>
+   <p class="center"><small>도움이 필요하다면 학교 선생님이나 상담 선생님, 청소년상담 1388에 이야기해 보세요.</small></p>`;
+  $("#again").onclick=start;
+}
+start();
+</script>
+</body>
+</html>
