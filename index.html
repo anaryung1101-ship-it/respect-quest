@@ -2,43 +2,83 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>말의 온도 - 존중 퀘스트</title>
-<meta name="description" content="학교 생활 속 장면에서 말을 골라 보며 존중하는 말하기를 연습하는 게임">
+<meta name="description" content="학교 곳곳을 돌아다니며 친구와 선생님께 존중하는 말을 연습하는 어드벤처 게임">
 <style>
 :root{--bg:#10162f;--card:#1b2347;--card2:#242e5c;--ink:#f3f5ff;--mut:#a9b2da;--ok:#3ddc97;--bad:#ff6b6b;--warn:#ffc857;--acc:#6c8cff}
-*{box-sizing:border-box}
-body{margin:0;background:radial-gradient(1200px 600px at 50% -10%,#26337a 0,var(--bg) 60%);color:var(--ink);font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif;min-height:100vh;line-height:1.55}
-.wrap{max-width:720px;margin:0 auto;padding:18px 16px 60px}
-h1{font-size:2rem;margin:.2em 0}
-.card{background:var(--card);border-radius:18px;padding:20px;margin:14px 0;box-shadow:0 8px 24px #0006}
-.btn{display:block;width:100%;text-align:left;background:var(--card2);color:var(--ink);border:2px solid transparent;border-radius:14px;padding:14px 16px;margin:10px 0;font-size:1rem;cursor:pointer;font-family:inherit}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{background:radial-gradient(1200px 600px at 50% -10%,#26337a 0,var(--bg) 60%);color:var(--ink);font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif;line-height:1.55;overflow-x:hidden}
+.wrap{max-width:860px;margin:0 auto;padding:10px 10px 24px}
+.hud{display:flex;gap:12px;align-items:center;font-size:.9rem;color:var(--mut);padding:4px 4px 8px;flex-wrap:wrap}
+.hud .m{flex:1;min-width:140px}
+.meter{height:14px;background:#0008;border-radius:99px;overflow:hidden;margin-top:3px}
+.meter i{display:block;height:100%;width:50%;background:linear-gradient(90deg,#ff6b6b,#ffc857,#3ddc97);transition:width .5s}
+.stage{position:relative;border-radius:16px;overflow:hidden;box-shadow:0 8px 24px #0008;background:#000}
+canvas{display:block;width:100%;height:auto;image-rendering:auto;touch-action:none}
+.hint{position:absolute;left:50%;transform:translateX(-50%);bottom:10px;background:#000b;color:#fff;padding:6px 14px;border-radius:99px;font-size:.9rem;pointer-events:none;opacity:0;transition:opacity .2s;white-space:nowrap}
+.hint.on{opacity:1}
+.ctrl{display:none;justify-content:space-between;align-items:center;padding:12px 6px 0;user-select:none;-webkit-user-select:none}
+@media (pointer:coarse),(max-width:700px){.ctrl{display:flex}}
+.dpad{display:grid;grid-template-columns:repeat(3,56px);grid-template-rows:repeat(3,56px);gap:4px}
+.dpad button,.act{border:0;border-radius:14px;background:var(--card2);color:var(--ink);font-size:1.4rem;touch-action:none}
+.dpad button:active,.dpad button.on{background:var(--acc)}
+.act{width:96px;height:96px;border-radius:50%;background:var(--acc);font-weight:700;font-size:1rem}
+.act:disabled{background:#3a4275;opacity:.6}
+.help{font-size:.82rem;color:var(--mut);text-align:center;margin-top:8px}
+/* 대화창 */
+.modal{position:fixed;inset:0;background:#050818cc;display:none;align-items:flex-end;justify-content:center;z-index:10;padding:10px}
+.modal.on{display:flex}
+@media (min-width:700px){.modal{align-items:center}}
+.panel{background:var(--card);width:100%;max-width:640px;max-height:92vh;overflow:auto;border-radius:20px;padding:18px;box-shadow:0 12px 40px #000a;animation:up .25s}
+@keyframes up{from{transform:translateY(30px);opacity:0}to{transform:none;opacity:1}}
+.who{display:flex;align-items:center;gap:12px;margin-bottom:6px}
+.face{font-size:2.6rem;width:64px;height:64px;border-radius:50%;background:var(--card2);display:flex;align-items:center;justify-content:center;flex:none}
+.tag{display:inline-block;font-size:.78rem;padding:2px 10px;border-radius:99px;background:var(--acc);color:#fff}
+.say{background:#0007;border-left:5px solid var(--acc);padding:12px 14px;border-radius:10px;margin:10px 0;font-size:1.05rem;min-height:3.2em}
+.mask{color:var(--bad);font-weight:700}
+.btn{display:block;width:100%;text-align:left;background:var(--card2);color:var(--ink);border:2px solid transparent;border-radius:14px;padding:13px 15px;margin:9px 0;font-size:1rem;cursor:pointer;font-family:inherit}
 .btn:hover:not(:disabled){border-color:var(--acc)}
 .btn:disabled{cursor:default}
 .btn.good{border-color:var(--ok);background:#173d33}
 .btn.bad{border-color:var(--bad);background:#442633}
 .btn.mid{border-color:var(--warn);background:#43391f}
-.primary{background:var(--acc);text-align:center;font-weight:700;border-radius:14px}
+.primary{background:var(--acc);text-align:center;font-weight:700}
 .primary:hover:not(:disabled){background:#86a0ff;border-color:transparent}
-.top{display:flex;gap:10px;align-items:center;justify-content:space-between;font-size:.9rem;color:var(--mut)}
-.meter{height:16px;background:#0008;border-radius:99px;overflow:hidden;margin:6px 0 2px}
-.meter i{display:block;height:100%;width:50%;background:linear-gradient(90deg,#ff6b6b,#ffc857,#3ddc97);transition:width .5s}
-.scene{font-size:3rem;text-align:center}
-.say{background:#0007;border-left:5px solid var(--acc);padding:12px 14px;border-radius:10px;margin:12px 0;font-size:1.05rem}
-.mask{color:var(--bad);font-weight:700}
 .fb{margin-top:10px;padding:12px 14px;border-radius:12px;background:#0007;font-size:.97rem}
-.tag{display:inline-block;font-size:.78rem;padding:2px 10px;border-radius:99px;background:var(--acc);color:#fff;margin-bottom:6px}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-@media(max-width:520px){.grid{grid-template-columns:1fr}h1{font-size:1.6rem}}
-.mut{color:var(--mut)}
-.big{font-size:2.6rem;text-align:center;margin:0}
+.mut{color:var(--mut)}small{color:var(--mut)}
 .center{text-align:center}
+.big{font-size:2.6rem;margin:0;text-align:center}
+h1{font-size:1.9rem;margin:.2em 0;text-align:center}
+.avs{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:10px 0}
+.avs button{font-size:2rem;width:60px;height:60px;border-radius:14px;border:3px solid transparent;background:var(--card2);cursor:pointer}
+.avs button.sel{border-color:var(--ok)}
 .badge{display:inline-block;padding:6px 12px;border-radius:99px;background:var(--card2);margin:4px;font-size:.9rem}
-small{color:var(--mut)}
 </style>
 </head>
 <body>
-<div class="wrap" id="app"></div>
+<div class="wrap">
+  <div class="hud">
+    <div class="m">🌡️ 신뢰 온도 <b id="tv">50</b>°<div class="meter"><i id="tm"></i></div></div>
+    <div>💬 대화 <b id="pv">0</b> / <span id="pt">7</span></div>
+    <button id="mute" style="background:var(--card2);color:var(--ink);border:0;border-radius:10px;padding:6px 10px;cursor:pointer" aria-label="소리 켜기/끄기">🔊</button>
+  </div>
+  <div class="stage">
+    <canvas id="cv"></canvas>
+    <div class="hint" id="hint">💬 말 걸기: E · Space · 버튼</div>
+  </div>
+  <div class="ctrl">
+    <div class="dpad" id="dpad">
+      <span></span><button data-d="up">▲</button><span></span>
+      <button data-d="left">◀</button><span></span><button data-d="right">▶</button>
+      <span></span><button data-d="down">▼</button><span></span>
+    </div>
+    <button class="act" id="act" disabled>말 걸기</button>
+  </div>
+  <p class="help">이동: 방향키 / WASD · 말 걸기: E, Space, Enter · ❗가 떠 있는 친구에게 가까이 가 보세요</p>
+</div>
+<div class="modal" id="modal"><div class="panel" id="panel"></div></div>
 <script>
 // ===== 게임 데이터 =====
 // score: 선택이 관계 신뢰도에 주는 변화. 욕설은 직접 보이지 않고 ** 로 가린다.
@@ -171,119 +211,245 @@ const SCENES = [
 }
 ];
 
+
+
+// ===== 월드 =====
+const TILE=32,COLS=24,ROWS=16,W=COLS*TILE,H=ROWS*TILE;
+const cv=document.getElementById("cv"),ctx=cv.getContext("2d");
+cv.width=W;cv.height=H;
+const grid=[];
+for(let r=0;r<ROWS;r++){grid[r]=[];for(let c=0;c<COLS;c++){
+  let w=r===0||r===ROWS-1||c===0||c===COLS-1;
+  if(r===5||r===10)w=true;
+  if(r>=0&&r<=5&&(c===8||c===16))w=true;
+  if(r>=10&&(c===10||c===16))w=true;
+  grid[r][c]=w?1:0;}}
+[[5,3],[5,4],[5,11],[5,12],[5,19],[5,20],[10,4],[10,5],[10,12],[10,13],[10,19],[10,20]].forEach(([r,c])=>grid[r][c]=0);
+const ROOMS=[
+ {n:"3반 교실",x:1,y:1,w:7,h:4,c:"#dccfa8"},{n:"교무실",x:9,y:1,w:7,h:4,c:"#c6d2e2"},{n:"컴퓨터실",x:17,y:1,w:6,h:4,c:"#b7c6dc"},
+ {n:"복도",x:1,y:6,w:22,h:4,c:"#ebe5d2"},
+ {n:"급식실",x:1,y:11,w:9,h:4,c:"#ead7b6"},{n:"매점",x:11,y:11,w:5,h:4,c:"#e6cddb"},{n:"휴게 정원",x:17,y:11,w:6,h:4,c:"#b5dca3"}];
+function floorColor(c,r){for(const m of ROOMS){if(c>=m.x&&c<m.x+m.w&&r>=m.y&&r<m.y+m.h)return m.c}return "#ebe5d2"}
+const DECOR=[
+ ["🟩",3,1],["🟩",4,1],["🟩",5,1],["🪑",2,3],["🪑",4,3],["🪑",6,3],["🪑",2,4],["🪑",4,4],["🪑",6,4],
+ ["🗄️",10,1],["🗄️",14,1],["🪴",10,4],["🪴",14,4],["📚",13,1],
+ ["🖥️",18,1],["🖥️",20,1],["🖥️",22,1],["🖥️",18,4],["🖥️",22,4],
+ ["🍽️",2,14],["🍽️",4,14],["🍽️",6,14],["🍽️",8,14],["🥘",2,12],["🥘",3,12],
+ ["🛒",11,14],["🥤",14,14],["🍫",12,12],["🍿",15,12],
+ ["🌳",17,11],["🌳",22,11],["🌼",18,14],["🌼",21,14],["⛲",19,12],["🪑",21,13],
+ ["🚪",3,5],["🚪",11,5],["🚪",19,5],["🚪",4,10],["🚪",12,10],["🚪",19,10]];
+const NPCS=[
+ {id:"hall",e:"🧑‍🎓",name:"민준",x:13,y:7.5},
+ {id:"teacher",e:"👩‍🏫",name:"담임 선생님",x:5,y:2.2},
+ {id:"ask",e:"👨‍🏫",name:"생활지도 선생님",x:12,y:2.3},
+ {id:"chat",e:"🧑‍💻",name:"게임 친구",x:20,y:2.3},
+ {id:"home",e:"👩‍🍳",name:"조리 선생님",x:5,y:12.4},
+ {id:"nick",e:"🧒",name:"지호",x:13,y:12.6},
+ {id:"anger",e:"😤",name:"모둠 친구",x:20,y:12.8}];
+document.getElementById("pt").textContent=NPCS.length;
+
 // ===== 상태 =====
-const KEY="respectQuestBest";
-let state;
+const AV=["🧑‍🎓","👧","👦","🧑‍🎤","🦊","🐱"];
+let avatar=AV[0];
+const G={trust:50,xp:0,missionOk:0,done:{},log:[],px:2*TILE,py:7.5*TILE,face:1,keys:{},vec:{x:0,y:0},busy:true,muted:false,near:null,t:0};
 const $=s=>document.querySelector(s);
-const app=$("#app");
-function clamp(n){return Math.max(0,Math.min(100,n))}
+const modal=$("#modal"),panel=$("#panel");
+const clamp=n=>Math.max(0,Math.min(100,n));
+const esc=s=>s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+const maskText=s=>esc(s).replace(/\*\*/g,'<span class="mask">**</span>');
 function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
-function esc(s){return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}
-function maskText(s){return esc(s).replace(/\*\*/g,'<span class="mask">**</span>')}
+const KEY="respectQuestBest";
+const best=()=>{try{return +localStorage.getItem(KEY)||0}catch(e){return 0}};
+const saveBest=v=>{try{if(v>best())localStorage.setItem(KEY,v)}catch(e){}};
 
-function best(){try{return +localStorage.getItem(KEY)||0}catch(e){return 0}}
-function saveBest(v){try{if(v>best())localStorage.setItem(KEY,v)}catch(e){}}
+// ===== 소리 =====
+let AC;
+function beep(f,d=0.12,type="sine"){if(G.muted)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;g.gain.value=.06;o.connect(g);g.connect(AC.destination);o.start();g.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+d);o.stop(AC.currentTime+d)}catch(e){}}
+const sfx={good(){beep(660,.1);setTimeout(()=>beep(880,.15),90)},bad(){beep(200,.25,"sawtooth")},mid(){beep(440,.12)},talk(){beep(520,.08)}};
+$("#mute").onclick=()=>{G.muted=!G.muted;$("#mute").textContent=G.muted?"🔇":"🔊"};
 
-function start(){
-  state={sceneIdx:0,stepIdx:0,trust:50,xp:0,missionOk:0,log:[],phase:"intro"};
-  renderTitle();
+// ===== HUD =====
+function hud(){
+  $("#tv").textContent=G.trust;$("#tm").style.width=G.trust+"%";
+  $("#pv").textContent=Object.keys(G.done).length;
 }
-function renderTitle(){
-  app.innerHTML=`
-  <div class="card center">
-    <p class="big">🌡️</p>
-    <h1>말의 온도</h1>
-    <p class="mut">존중 퀘스트 · 같은 상황, 다른 말 한마디</p>
-    <p>학교 생활 속 ${SCENES.length}가지 장면에서 말을 골라 보세요.<br>선택에 따라 <b>신뢰 온도</b>가 올라가거나 내려가요. 정답은 하나가 아니라, <b>상대가 어떻게 느낄까</b>를 생각하는 거예요.</p>
-    <p><small>※ 거친 말은 <span class="mask">**</span> 로 가려져 있어요. 기록은 이 기기 안에만 남고 서버로 보내지 않아요.</small></p>
-    <button class="btn primary" id="go">게임 시작</button>
-    ${best()?`<p class="mut">내 최고 신뢰 온도: <b>${best()}°</b></p>`:""}
-  </div>`;
-  $("#go").onclick=()=>{state.phase="intro";renderScene()};
+
+// ===== 입력 =====
+const MOVE={ArrowUp:"up",w:"up",W:"up",ArrowDown:"down",s:"down",S:"down",ArrowLeft:"left",a:"left",A:"left",ArrowRight:"right",d:"right",D:"right"};
+addEventListener("keydown",e=>{
+  if(MOVE[e.key]){if(!G.busy){G.keys[MOVE[e.key]]=true}e.preventDefault();return}
+  if(e.key==="e"||e.key==="E"||e.key===" "||e.key==="Enter"){if(!G.busy&&G.near){e.preventDefault();talk()}}
+});
+addEventListener("keyup",e=>{if(MOVE[e.key])G.keys[MOVE[e.key]]=false});
+document.querySelectorAll("#dpad button").forEach(b=>{
+  const d=b.dataset.d;
+  const on=e=>{e.preventDefault();if(!G.busy)G.keys[d]=true;b.classList.add("on")};
+  const off=e=>{e.preventDefault();G.keys[d]=false;b.classList.remove("on")};
+  b.addEventListener("pointerdown",on);b.addEventListener("pointerup",off);b.addEventListener("pointerleave",off);b.addEventListener("pointercancel",off);
+});
+$("#act").onclick=()=>{if(!G.busy&&G.near)talk()};
+cv.addEventListener("pointerdown",e=>{ // 캔버스 탭: 가까운 NPC 말 걸기
+  if(G.busy)return;
+  const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)*W/r.width,y=(e.clientY-r.top)*H/r.height;
+  const n=NPCS.find(n=>Math.hypot(n.x*TILE-x,n.y*TILE-y)<28);
+  if(n&&G.near===n)talk();
+});
+
+// ===== 이동 =====
+function blocked(px,py){const r=9;for(const [dx,dy] of [[-r,-2],[r,-2],[-r,r],[r,r]]){const c=Math.floor((px+dx)/TILE),rw=Math.floor((py+dy)/TILE);if(!grid[rw]||grid[rw][c]!==0)return true}return false}
+function step(dt){
+  let vx=(G.keys.right?1:0)-(G.keys.left?1:0),vy=(G.keys.down?1:0)-(G.keys.up?1:0);
+  if(vx&&vy){vx*=.7071;vy*=.7071}
+  const sp=150*dt;
+  if(vx){const nx=G.px+vx*sp;if(!blocked(nx,G.py))G.px=nx;G.face=vx>0?1:-1}
+  if(vy){const ny=G.py+vy*sp;if(!blocked(G.px,ny))G.py=ny}
+  G.moving=!!(vx||vy);
+  // NPC 충돌(살짝 밀림 방지)
+  let near=null,bd=60;
+  for(const n of NPCS){const d=Math.hypot(n.x*TILE-G.px,n.y*TILE-G.py);if(d<bd){bd=d;near=n}}
+  G.near=near;
+  $("#act").disabled=!near||G.busy;
+  $("#hint").classList.toggle("on",!!near&&!G.busy);
+  if(near)$("#hint").textContent=`💬 ${near.name}에게 말 걸기 (E / Space / 버튼)`+(G.done[near.id]?" · 다시 해 보기":"");
 }
-function header(){
-  const sc=SCENES[state.sceneIdx];
-  return `<div class="top"><span>장면 ${state.sceneIdx+1} / ${SCENES.length}</span><span>🌡️ 신뢰 온도 ${state.trust}°</span></div>
-  <div class="meter"><i style="width:${state.trust}%"></i></div>`;
+
+// ===== 그리기 =====
+function draw(){
+  ctx.clearRect(0,0,W,H);
+  for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){
+    const x=c*TILE,y=r*TILE;
+    if(grid[r][c]){ctx.fillStyle="#2b3266";ctx.fillRect(x,y,TILE,TILE);ctx.fillStyle="#3a4380";ctx.fillRect(x,y,TILE,5);}
+    else{ctx.fillStyle=floorColor(c,r);ctx.fillRect(x,y,TILE,TILE);ctx.fillStyle="rgba(0,0,0,.05)";if((r+c)%2)ctx.fillRect(x,y,TILE,TILE);}
+  }
+  ctx.textAlign="left";ctx.textBaseline="top";ctx.font="bold 12px sans-serif";
+  for(const m of ROOMS){ctx.fillStyle="rgba(30,35,80,.55)";ctx.fillText(m.n,m.x*TILE+6,m.y*TILE+4)}
+  ctx.textAlign="center";ctx.textBaseline="middle";ctx.font='22px "Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif';
+  for(const [e,c,r] of DECOR)ctx.fillText(e,c*TILE+16,r*TILE+17);
+  const items=[];
+  for(const n of NPCS)items.push({y:n.y*TILE,fn:()=>{
+    const bob=Math.sin(G.t*3+n.x)*1.5;
+    shadow(n.x*TILE,n.y*TILE+14);
+    ctx.font='28px "Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif';
+    ctx.fillText(G.done[n.id]?n.e:n.e,n.x*TILE,n.y*TILE+bob);
+    if(G.done[n.id]){ctx.font="16px sans-serif";ctx.fillText("✅",n.x*TILE+14,n.y*TILE-16)}
+    else{const b=Math.sin(G.t*5)*3;ctx.font="bold 20px sans-serif";ctx.fillStyle="#ff4d4d";ctx.fillText("❗",n.x*TILE,n.y*TILE-26+b)}
+    if(G.near===n){ctx.strokeStyle="#ffc857";ctx.lineWidth=2;ctx.beginPath();ctx.arc(n.x*TILE,n.y*TILE+14,18,0,7);ctx.stroke()}
+  }});
+  items.push({y:G.py,fn:()=>{
+    const bob=G.moving?Math.sin(G.t*14)*2.5:Math.sin(G.t*2)*1;
+    shadow(G.px,G.py+13);
+    ctx.save();ctx.translate(G.px,G.py+bob);ctx.scale(G.face,1);
+    ctx.font='28px "Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif';ctx.fillText(avatar,0,0);ctx.restore();
+  }});
+  items.sort((a,b)=>a.y-b.y).forEach(i=>i.fn());
 }
-function renderScene(){
-  const sc=SCENES[state.sceneIdx];
-  if(state.phase==="intro"){
-    app.innerHTML=header()+`<div class="card"><div class="scene">${sc.icon}</div><h2 class="center">${sc.title}</h2><p>${esc(sc.intro)}</p><button class="btn primary" id="n">시작하기</button></div>`;
-    $("#n").onclick=()=>{state.phase="step";state.stepIdx=0;renderScene()};
-  }else if(state.phase==="step"){renderStep()}
-  else if(state.phase==="mission"){renderMission()}
+function shadow(x,y){ctx.fillStyle="rgba(0,0,0,.2)";ctx.beginPath();ctx.ellipse(x,y,11,4,0,0,7);ctx.fill()}
+let last=performance.now();
+function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;G.t+=dt;if(!G.busy)step(dt);draw();requestAnimationFrame(loop)}
+
+// ===== 패널 =====
+function open(html){panel.innerHTML=html;modal.classList.add("on");panel.scrollTop=0}
+function close(){modal.classList.remove("on")}
+function setBusy(b){G.busy=b;if(b){G.keys={};$("#hint").classList.remove("on");$("#act").disabled=true}}
+
+function typeInto(el,text,done){
+  let i=0,stop=false;
+  const finish=()=>{if(stop)return;stop=true;el.innerHTML=maskText(text);done&&done()};
+  const tick=()=>{if(stop)return;i+=2;if(i>=text.length){finish();return}el.innerHTML=maskText(text.slice(0,i));setTimeout(tick,22)};
+  el.onclick=finish;tick();
 }
-function renderStep(){
-  const sc=SCENES[state.sceneIdx], st=sc.steps[state.stepIdx];
-  const opts=shuffle(st.opts);
-  app.innerHTML=header()+`<div class="card"><span class="tag">${sc.icon} ${sc.title} · ${state.stepIdx+1}/${sc.steps.length}</span>
-   <div class="say"><b>${esc(st.npc)}</b><br>${maskText(st.line)}</div>
-   <p><b>${esc(st.ask)}</b></p><div id="opts"></div><div id="fb"></div></div>`;
-  const box=$("#opts");
-  opts.forEach(o=>{
-    const b=document.createElement("button");b.className="btn";b.innerHTML=maskText(o.t);
-    b.onclick=()=>pick(o,b,box);box.appendChild(b);
+
+function titleView(){
+  open(`<p class="big">🌡️</p><h1>말의 온도</h1><p class="center mut">존중 퀘스트 · 같은 상황, 다른 말 한마디</p>
+  <p class="center">학교 곳곳을 돌아다니며 <b>❗가 떠 있는 사람</b>에게 말을 걸어 보세요.<br>어떻게 말하느냐에 따라 <b>신뢰 온도</b>가 올라가고 내려가요.<br>정답은 하나가 아니라 <b>상대가 어떻게 느낄까</b>예요.</p>
+  <p class="center"><b>내 캐릭터 고르기</b></p><div class="avs" id="avs">${AV.map((a,i)=>`<button data-i="${i}" class="${i===0?"sel":""}">${a}</button>`).join("")}</div>
+  <p class="center"><small>※ 거친 말은 <span class="mask">**</span> 로 가려 보여요. 기록은 이 기기에만 남고 서버로 보내지 않아요.</small></p>
+  <button class="btn primary" id="go">학교 탐험 시작</button>
+  ${best()?`<p class="center mut">내 최고 신뢰 온도: <b>${best()}°</b></p>`:""}`);
+  document.querySelectorAll("#avs button").forEach(b=>b.onclick=()=>{avatar=AV[+b.dataset.i];document.querySelectorAll("#avs button").forEach(x=>x.classList.remove("sel"));b.classList.add("sel");sfx.talk()});
+  $("#go").onclick=()=>{close();setBusy(false);hud();sfx.talk()};
+}
+
+// ===== 대화 =====
+function talk(){
+  const npc=G.near;if(!npc)return;
+  const sc=SCENES.find(s=>s.id===npc.id);
+  setBusy(true);sfx.talk();
+  const first=!G.done[npc.id];
+  open(`<div class="who"><div class="face">${npc.e}</div><div><span class="tag">${sc.icon} ${sc.title}</span><br><b>${esc(npc.name)}</b></div></div>
+   <div class="say mut" id="say"></div><div id="rest"></div>`);
+  typeInto($("#say"),sc.intro,()=>{
+    $("#rest").innerHTML=`<button class="btn primary" id="n">대화 시작</button><button class="btn" id="x" style="text-align:center">나중에 할게요</button>`;
+    $("#n").onclick=()=>stepView(npc,sc,0,first);
+    $("#x").onclick=()=>{close();setBusy(false)};
   });
 }
-function pick(o,btn,box){
-  [...box.children].forEach(x=>x.disabled=true);
-  btn.classList.add(o.s>=2?"good":o.s>=0?"mid":"bad");
-  state.trust=clamp(state.trust+o.s*6);
-  state.xp+=Math.max(0,o.s)*10;
-  const sc=SCENES[state.sceneIdx];
-  state.log.push({scene:sc.title,choice:o.t,s:o.s,w:o.w});
-  const sign=o.s>0?`+${o.s*6}°`:o.s<0?`${o.s*6}°`:"±0°";
-  const mood=o.s>=2?"😊":o.s>=0?"😐":"😟";
-  $("#fb").innerHTML=`<div class="fb">${mood} ${esc(o.r)}<br><br>💡 <b>왜일까요?</b> ${esc(o.w)}<br><small>신뢰 온도 ${sign}</small></div><button class="btn primary" id="nx">다음</button>`;
-  document.querySelector(".meter i").style.width=state.trust+"%";
-  document.querySelector(".top span:last-child").textContent=`🌡️ 신뢰 온도 ${state.trust}°`;
-  $("#nx").onclick=()=>{
-    if(state.stepIdx+1<sc.steps.length){state.stepIdx++;renderStep()}
-    else{state.phase="mission";renderScene()}
-  };
+function stepView(npc,sc,idx,first){
+  const st=sc.steps[idx];
+  open(`<div class="who"><div class="face">${npc.e}</div><div><span class="tag">${sc.icon} ${idx+1}/${sc.steps.length}</span><br><b>${esc(st.npc==="나"?"나의 마음속":npc.name)}</b></div></div>
+   <div class="say" id="say"></div><div id="rest"></div>`);
+  typeInto($("#say"),st.line,()=>{
+    $("#rest").innerHTML=`<p><b>${esc(st.ask)}</b></p><div id="opts"></div><div id="fb"></div>`;
+    const box=$("#opts");
+    shuffle(st.opts).forEach(o=>{
+      const b=document.createElement("button");b.className="btn";b.innerHTML=maskText(o.t);
+      b.onclick=()=>{
+        [...box.children].forEach(x=>x.disabled=true);
+        const cls=o.s>=2?"good":o.s>=0?"mid":"bad";b.classList.add(cls);sfx[cls]();
+        if(first){G.trust=clamp(G.trust+o.s*6);G.xp+=Math.max(0,o.s)*10;G.log.push({scene:sc.title,choice:o.t,s:o.s,w:o.w});hud()}
+        const sign=!first?"(다시 해 보기: 점수는 처음 선택만 반영)":o.s>0?`+${o.s*6}°`:o.s<0?`${o.s*6}°`:"±0°";
+        $(".face").textContent=o.s>=2?"😊":o.s>=0?"😐":"😟";
+        $("#fb").innerHTML=`<div class="fb">${esc(o.r)}<br><br>💡 <b>왜일까요?</b> ${esc(o.w)}<br><small>신뢰 온도 ${sign}</small></div><button class="btn primary" id="nx">다음</button>`;
+        $("#nx").onclick=()=>{idx+1<sc.steps.length?stepView(npc,sc,idx+1,first):missionView(npc,sc,first)};
+        $("#fb").scrollIntoView({block:"nearest"});
+      };
+      box.appendChild(b);
+    });
+  });
 }
-function renderMission(){
-  const sc=SCENES[state.sceneIdx], m=sc.mission;
-  app.innerHTML=header()+`<div class="card"><span class="tag">✏️ 말 바꾸기 미션</span>
+function missionView(npc,sc,first){
+  const m=sc.mission;
+  open(`<div class="who"><div class="face">✏️</div><div><span class="tag">말 바꾸기 미션</span></div></div>
    <div class="say"><b>거친 말</b><br>${maskText(m.rough)}</div>
-   <p><b>${esc(m.ask)}</b></p><div id="opts"></div><div id="fb"></div></div>`;
+   <p><b>${esc(m.ask)}</b></p><div id="opts"></div><div id="fb"></div>`);
   const box=$("#opts");
   shuffle(m.opts).forEach(o=>{
-    const b=document.createElement("button");b.className="btn";b.innerHTML=maskText(o.t);
+    const b=document.createElement("button");b.className="btn";b.innerHTML=maskText(o.t);b.dataset.ok=o.ok?"1":"";
     b.onclick=()=>{
-      [...box.children].forEach(x=>x.disabled=true);
-      b.classList.add(o.ok?"good":"bad");
-      if(o.ok){state.missionOk++;state.xp+=20;state.trust=clamp(state.trust+4)}
-      [...box.children].forEach(x=>{const mo=m.opts.find(q=>maskText(q.t)===x.innerHTML);if(mo&&mo.ok)x.classList.add("good")});
-      $("#fb").innerHTML=`<div class="fb">${o.ok?"🎉 좋아요!":"🤔 조금 아쉬워요."} ${esc(o.w)}</div><button class="btn primary" id="nx">${state.sceneIdx+1<SCENES.length?"다음 장면":"결과 보기"}</button>`;
-      document.querySelector(".meter i").style.width=state.trust+"%";
-      document.querySelector(".top span:last-child").textContent=`🌡️ 신뢰 온도 ${state.trust}°`;
+      [...box.children].forEach(x=>{x.disabled=true;if(x.dataset.ok)x.classList.add("good")});
+      if(!o.ok)b.classList.add("bad");
+      o.ok?sfx.good():sfx.bad();
+      if(o.ok&&first){G.missionOk++;G.xp+=20;G.trust=clamp(G.trust+4);hud()}
+      const all=Object.keys(G.done).length+(first?1:0)>=NPCS.length;
+      $("#fb").innerHTML=`<div class="fb">${o.ok?"🎉 좋아요!":"🤔 조금 아쉬워요."} ${esc(o.w)}</div><button class="btn primary" id="nx">${all&&first?"결과 보기":"장면 마치기"}</button>`;
       $("#nx").onclick=()=>{
-        if(state.sceneIdx+1<SCENES.length){state.sceneIdx++;state.phase="intro";renderScene()}
-        else renderResult();
+        G.done[npc.id]=true;hud();
+        if(Object.keys(G.done).length>=NPCS.length&&first){resultView()}
+        else{close();setBusy(false)}
       };
+      $("#fb").scrollIntoView({block:"nearest"});
     };
     box.appendChild(b);
   });
 }
-function renderResult(){
-  saveBest(state.trust);
-  const t=state.trust;
+function resultView(){
+  saveBest(G.trust);const t=G.trust;
   const [title,msg]=t>=85?["🌟 따뜻한 말의 달인","말 한마디로 분위기를 바꾸는 사람이에요. 주변을 편안하게 해 주는 힘이 있어요."]
    :t>=65?["😊 존중 있는 친구","대체로 상대의 마음을 잘 생각하고 있어요. 한 단계만 더 연습하면 완벽해요."]
-   :t>=40?["🙂 연습 중인 모험가","좋은 선택도 있었고 아쉬운 선택도 있었어요. 아래 되돌아보기를 읽고 다시 도전해 보세요."]
-   :["🌱 이제 시작이에요","괜찮아요. 말은 연습으로 달라져요. 아래에서 왜 아쉬웠는지 확인해 보세요."];
-  const weak=state.log.filter(l=>l.s<0).slice(0,5);
-  app.innerHTML=`<div class="card center"><p class="big">🌡️ ${t}°</p><h1>${title}</h1><p>${msg}</p>
-   <span class="badge">경험치 ${state.xp}XP</span><span class="badge">말 바꾸기 ${state.missionOk}/${SCENES.length}</span></div>
-   <div class="card"><h3>되돌아보기</h3>${weak.length?weak.map(l=>`<div class="fb"><small>${esc(l.scene)}</small><br>❌ ${maskText(l.choice)}<br>💡 ${esc(l.w)}</div>`).join(""):"<p>아쉬운 선택이 하나도 없었어요! 대단해요 👏</p>"}</div>
-   <div class="card"><h3>오늘의 약속 3가지</h3><p>1. 말하기 전에 <b>숨 한 번</b>, 화가 나도 멈추기<br>2. <b>"나는 ~해서 속상해"</b>처럼 내 마음으로 말하기<br>3. 웃자고 한 말도 <b>상대가 싫다면 바로 멈추기</b></p></div>
-   <button class="btn primary" id="again">다시 하기</button>
-   <p class="center"><small>도움이 필요하다면 학교 선생님이나 상담 선생님, 청소년상담 1388에 이야기해 보세요.</small></p>`;
-  $("#again").onclick=start;
+   :t>=40?["🙂 연습 중인 모험가","좋은 선택도 있었고 아쉬운 선택도 있었어요. 되돌아보기를 읽고 다시 도전해 보세요."]
+   :["🌱 이제 시작이에요","괜찮아요. 말은 연습으로 달라져요. 왜 아쉬웠는지 확인해 보세요."];
+  const weak=G.log.filter(l=>l.s<0).slice(0,5);
+  open(`<p class="big">🌡️ ${t}°</p><h1>${title}</h1><p class="center">${msg}</p>
+   <div class="center"><span class="badge">경험치 ${G.xp}XP</span><span class="badge">말 바꾸기 ${G.missionOk}/${NPCS.length}</span></div>
+   <h3>되돌아보기</h3>${weak.length?weak.map(l=>`<div class="fb"><small>${esc(l.scene)}</small><br>❌ ${maskText(l.choice)}<br>💡 ${esc(l.w)}</div>`).join(""):"<p>아쉬운 선택이 하나도 없었어요! 대단해요 👏</p>"}
+   <h3>오늘의 약속 3가지</h3><p>1. 말하기 전에 <b>숨 한 번</b>, 화가 나도 멈추기<br>2. <b>"나는 ~해서 속상해"</b>처럼 내 마음으로 말하기<br>3. 웃자고 한 말도 <b>상대가 싫다면 바로 멈추기</b></p>
+   <button class="btn primary" id="again">처음부터 다시 하기</button><button class="btn" id="keep" style="text-align:center">학교 더 둘러보기</button>
+   <p class="center"><small>도움이 필요하다면 학교 선생님이나 상담 선생님, 청소년상담 1388에 이야기해 보세요.</small></p>`);
+  $("#again").onclick=()=>location.reload();
+  $("#keep").onclick=()=>{close();setBusy(false)};
 }
-start();
+
+hud();titleView();requestAnimationFrame(loop);
 </script>
 </body>
 </html>
