@@ -322,10 +322,13 @@ const TILES={
  pc:[0,1].map(v=>tile(g=>{fx(g,"#a9c0e8",0,0,16,16);for(let y=0;y<16;y+=4)for(let x=(y/4%2)*2;x<16;x+=4)fx(g,"#97b0de",x,y,1,1);if(v)fx(g,"#c4d6f3",6,6,2,1)})),
  cafe:[0,1].map(v=>tile(g=>{fx(g,"#fae6c4",0,0,16,16);fx(g,"#f3d8a8",0,0,8,8);fx(g,"#f3d8a8",8,8,8,8);fx(g,"#e6c993",0,15,16,1);if(v)fx(g,"#fff",4,10,2,1)})),
  shop:[0,1].map(v=>tile(g=>{fx(g,"#fbdbe8",0,0,16,16);fx(g,"#f5c3d8",0,0,8,8);fx(g,"#f5c3d8",8,8,8,8);fx(g,"#eaa9c6",0,15,16,1);if(v)fx(g,"#fff",10,4,2,1)})),
- grass:[0,1,2,3].map(v=>tile(g=>{const r=rnd(v+3);fx(g,"#a6dd82",0,0,16,16);for(let i=0;i<7;i++){const x=Math.floor(r()*14)+1,y=Math.floor(r()*14)+1;fx(g,"#8dcb6b",x,y,1,2);fx(g,"#8dcb6b",x+1,y+1,1,1)}if(v===1){fx(g,"#fff",5,5,1,1);fx(g,"#ffe27a",6,5,1,1)}if(v===3){fx(g,"#ffb3d1",11,10,1,1);fx(g,"#ffe27a",12,10,1,1)}})),
+ grass:[0,1,2,3].map(v=>tile(g=>{const r=rnd(v+3);fx(g,"#bdb66e",0,0,16,16);for(let i=0;i<9;i++){const x=Math.floor(r()*14)+1,y=Math.floor(r()*14)+1;fx(g,"#a8a25c",x,y,2,1);fx(g,"#d0c986",x+1,y+1,1,1)}for(let i=0;i<3;i++){const x=Math.floor(r()*14)+1,y=Math.floor(r()*14)+1;fx(g,"#8fae52",x,y,1,2)}})),
+ paver:[0,1].map(v=>tile(g=>{fx(g,"#a3a3aa",0,0,16,16);for(let y=0;y<16;y+=4){fx(g,"#8a8a93",0,y,16,1);const o=((y/4+v)%2)*4;for(let x=o;x<16;x+=8)fx(g,"#8a8a93",x,y,1,4)}fx(g,"#b8b8be",1,1,2,1);fx(g,"#b8b8be",9,5,2,1);fx(g,"#b8b8be",5,9,2,1)})),
+ lawnR:tile(g=>{fx(g,"#bdb66e",0,0,16,16);fx(g,"#a8a25c",3,5,2,1);fx(g,"#a8a25c",6,11,2,1);fx(g,"#d0c986",8,3,1,1);fx(g,"#b5472f",12,0,4,16);fx(g,"#d4664a",12,0,1,16);fx(g,"#8f3320",12,4,4,1);fx(g,"#8f3320",12,9,4,1);fx(g,"#8f3320",12,14,4,1)}),
+ lawnL:tile(g=>{fx(g,"#bdb66e",0,0,16,16);fx(g,"#a8a25c",9,5,2,1);fx(g,"#a8a25c",5,11,2,1);fx(g,"#d0c986",6,3,1,1);fx(g,"#b5472f",0,0,4,16);fx(g,"#d4664a",3,0,1,16);fx(g,"#8f3320",0,4,4,1);fx(g,"#8f3320",0,9,4,1);fx(g,"#8f3320",0,14,4,1)}),
  mat:tile(g=>{fx(g,"#f6edd6",0,0,16,16);fx(g,"#b57e55",1,2,14,12);fx(g,"#c99468",2,3,12,10);fx(g,"#b57e55",3,5,10,1);fx(g,"#b57e55",3,8,10,1);fx(g,"#b57e55",3,11,10,1)}),
- wallF:tile(g=>{fx(g,"#8f7fd0",0,0,16,16);fx(g,"#b3a6ee",0,0,16,3);fx(g,"#7a69bd",0,8,16,1);fx(g,"#7a69bd",0,15,16,1);fx(g,"#7a69bd",4,0,1,8);fx(g,"#7a69bd",12,8,1,7);fx(g,"#5c4ea0",0,13,16,3)}),
- wallT:tile(g=>{fx(g,"#4d4390",0,0,16,16);fx(g,"#5b50a6",0,0,16,2);fx(g,"#443b82",3,5,2,1);fx(g,"#443b82",10,10,2,1)})};
+ wallF:tile(g=>{fx(g,"#3a4860",0,0,16,16);fx(g,"#566a86",0,0,16,3);fx(g,"#7fb0c4",1,3,6,6);fx(g,"#7fb0c4",9,3,6,6);fx(g,"#cfe8ef",2,4,2,1);fx(g,"#cfe8ef",3,5,1,1);fx(g,"#cfe8ef",10,4,2,1);fx(g,"#cfe8ef",11,5,1,1);fx(g,"#a9c9cc",1,10,6,4);fx(g,"#a9c9cc",9,10,6,4);fx(g,"#2a3548",0,15,16,1)}),
+ wallT:tile(g=>{fx(g,"#2f3b52",0,0,16,16);fx(g,"#3a4860",0,0,16,2);fx(g,"#27324a",3,5,2,1);fx(g,"#27324a",10,10,2,1)})};
 // ----- 소품(16x16) -----
 const DECO={
  desk:tile(g=>{fx(g,"#a7683a",2,11,2,4);fx(g,"#a7683a",12,11,2,4);fx(g,"#e8a76a",1,5,14,6);fx(g,"#f5c48e",1,5,14,2);fx(g,"#c98253",1,10,14,1);fx(g,"#ff7a7a",3,7,4,3);fx(g,"#fff",4,8,2,1);fx(g,"#6bb6ff",10,8,3,1);fx(g,"#8fb4ff",5,12,6,3);fx(g,"#6f93e0",5,14,6,1)}),
@@ -337,9 +340,10 @@ const DECO={
  counter:tile(g=>{fx(g,"#e6e8f2",0,6,16,9);fx(g,"#c9cde0",0,6,16,2);fx(g,"#c9cde0",0,12,16,1);fx(g,"#8d99ae",3,2,6,5);fx(g,"#aab4c8",3,2,6,1);fx(g,"#ff9a8a",4,3,4,1);fx(g,"#fff",5,0,1,1);fx(g,"#fff",7,1,1,1);fx(g,"#ffd36b",11,4,3,2)}),
  shelf:tile(g=>{fx(g,"#c98e5f",1,1,14,14);fx(g,"#8a5a37",2,2,12,12);for(const y of [5,9,13])fx(g,"#e0b185",2,y,12,1);const cs=["#ff7a7a","#ffd36b","#6bb6ff","#6ee7a8","#ff8fc7"];for(let r=0;r<3;r++)for(let i=0;i<4;i++)fx(g,cs[(i+r*2)%5],3+i*3,2+r*4+1,2,3)}),
  drink:tile(g=>{fx(g,"#ff6b81",3,1,10,14);fx(g,"#ff8fa0",3,1,10,2);fx(g,"#ffe3ea",4,4,8,6);fx(g,"#6bb6ff",5,5,2,3);fx(g,"#ffd36b",8,5,2,3);fx(g,"#6ee7a8",10,5,1,3);fx(g,"#8f1f3a",5,12,6,2)}),
- tree:tile(g=>{fx(g,"#8d5b3a",7,10,2,5);fx(g,"#58b368",5,1,6,2);fx(g,"#58b368",3,3,10,3);fx(g,"#58b368",2,6,12,4);fx(g,"#58b368",4,10,8,1);fx(g,"#7fd88a",5,3,3,2);fx(g,"#7fd88a",3,6,2,2);fx(g,"#3f9a55",3,9,10,1);fx(g,"#3f9a55",9,6,4,3);fx(g,"#ff7a7a",6,6,1,1);fx(g,"#ff7a7a",10,4,1,1)}),
+ tree:tile(g=>{g=g;fx(g,"#3b4f24",3,12,10,2);fx(g,"#587a31",5,3,6,2);fx(g,"#587a31",3,5,10,2);fx(g,"#587a31",2,7,12,5);fx(g,"#587a31",3,12,10,1);fx(g,"#6f9338",9,2,4,3);fx(g,"#7d9f43",5,4,3,2);fx(g,"#7d9f43",3,7,3,3);fx(g,"#9bb04f",4,5,1,1);fx(g,"#9bb04f",11,3,1,1);fx(g,"#3f5a26",3,11,10,1);fx(g,"#3f5a26",9,8,5,3);fx(g,"#3f5a26",6,6,1,1)}),
+ bushTall:tile(g=>{fx(g,"#6b4a32",7,11,2,4);fx(g,"#587a31",4,1,8,2);fx(g,"#587a31",2,3,12,3);fx(g,"#587a31",1,6,14,4);fx(g,"#587a31",3,10,10,1);fx(g,"#7d9f43",5,2,4,2);fx(g,"#7d9f43",3,4,3,3);fx(g,"#9bb04f",6,2,1,1);fx(g,"#9bb04f",3,5,1,1);fx(g,"#3f5a26",2,9,12,1);fx(g,"#3f5a26",9,5,5,4);fx(g,"#3f5a26",7,7,1,1)}),
  flower:tile(g=>{fx(g,"#4caf50",5,9,1,5);fx(g,"#4caf50",11,10,1,4);fx(g,"#ffb3d1",4,6,3,3);fx(g,"#ffe27a",5,7,1,1);fx(g,"#fff",10,7,3,3);fx(g,"#ffe27a",11,8,1,1)}),
- fountain:tile(g=>{fx(g,"#cfd8e8",1,6,14,8);fx(g,"#e8eef8",2,5,12,2);fx(g,"#7ed6f7",3,8,10,4);fx(g,"#b3ecff",4,9,3,1);fx(g,"#cfd8e8",7,2,2,6);fx(g,"#e1f5fe",5,1,1,2);fx(g,"#e1f5fe",10,2,1,2);fx(g,"#e1f5fe",7,0,2,1)}),
+ fountain:tile(g=>{fx(g,"#587a31",1,5,14,8);fx(g,"#7d9f43",3,4,6,3);fx(g,"#3f5a26",2,11,12,2);fx(g,"#9bb04f",5,6,1,1)}),
  locker:(col,dk)=>tile(g=>{fx(g,col,1,1,14,14);fx(g,"#ffffff44",1,1,14,2);fx(g,dk,8,2,1,13);fx(g,dk,3,3,3,1);fx(g,dk,3,5,3,1);fx(g,dk,10,3,3,1);fx(g,dk,10,5,3,1);fx(g,"#ffe082",6,8,1,2);fx(g,"#ffe082",10,8,1,2)})};
 DECO.lockerA=DECO.locker("#7aa6d9","#5d8bc0");DECO.lockerB=DECO.locker("#f0a1c2","#d684a8");DECO.lockerC=DECO.locker("#9ad6a8","#74b886");
 // 말풍선/체크 배지
@@ -359,7 +363,7 @@ DOORS.forEach(([r,c])=>grid[r][c]=0);
 const ROOMS=[
  {n:"3반 교실",x:1,y:1,w:7,h:4,t:"class"},{n:"교무실",x:9,y:1,w:7,h:4,t:"office"},{n:"컴퓨터실",x:17,y:1,w:6,h:4,t:"pc"},
  {n:"복도",x:1,y:6,w:22,h:4,t:"hall"},
- {n:"급식실",x:1,y:11,w:9,h:4,t:"cafe"},{n:"매점",x:11,y:11,w:5,h:4,t:"shop"},{n:"휴게 정원",x:17,y:11,w:6,h:4,t:"grass"}];
+ {n:"급식실",x:1,y:11,w:9,h:4,t:"cafe"},{n:"매점",x:11,y:11,w:5,h:4,t:"shop"},{n:"중앙 정원",x:17,y:11,w:6,h:4,t:"grass"}];
 function roomAt(c,r){return ROOMS.find(m=>c>=m.x&&c<m.x+m.w&&r>=m.y&&r<m.y+m.h)}
 // [종류, 열, 행, 막힘]
 const DECOR=[];
@@ -371,8 +375,8 @@ add("cabinet",10,1);add("cabinet",14,1);add("cabinet",15,1);add("desk",10,3);add
 add("pc",18,1);add("pc",20,1);add("pc",22,1);add("pc",18,3);add("pc",22,3);add("plant",17,4,false);
 [2,3,7,8].forEach(c=>add("counter",c,11));[2,4,6,8].forEach(c=>add("table",c,14));add("plant",9,12,false);
 add("shelf",14,11);add("shelf",15,11);add("shelf",11,14);add("shelf",12,14);add("drink",15,13);add("drink",11,11);
-add("tree",17,11);add("tree",22,11);add("tree",17,14);add("tree",22,14);add("fountain",19,13);
-add("flower",18,12,false);add("flower",21,13,false);add("flower",18,14,false);add("flower",21,11,false);add("flower",22,12,false);
+add("tree",17,11);add("bushTall",22,11);add("tree",17,14);add("tree",22,14);add("tree",18,13);add("fountain",21,13);
+
 const lk=["lockerA","lockerB","lockerC"];[1,2,6,7,9,10,14,15,17,18,21,22].forEach((c,i)=>add(lk[i%3],c,6));
 add("plant",1,9,false);add("plant",22,9,false);
 DECOR.forEach(([k,c,r,s])=>{if(s)grid[r][c]=2});
@@ -384,7 +388,7 @@ const BG=document.createElement("canvas");BG.width=W;BG.height=H;
   const T=(img,c,r)=>g.drawImage(img,c*TILE,r*TILE,TILE,TILE);
   for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){
     if(grid[r][c]===1){T(r+1<ROWS&&grid[r+1][c]!==1?TILES.wallF:TILES.wallT,c,r)}
-    else{const m=roomAt(c,r);const t=m?m.t:"hall";const v=(c*7+r*13)%(TILES[t].length);T(TILES[t][v],c,r)}
+    else{const m=roomAt(c,r);const t=m?m.t:"hall";if(t==="grass"&&(c===19||c===20)){T(TILES.paver[(c+r)%2],c,r);continue}if(t==="grass"&&c===18){T(TILES.lawnR,c,r);continue}if(t==="grass"&&c===21){T(TILES.lawnL,c,r);continue}const v=(c*7+r*13)%(TILES[t].length);T(TILES[t][v],c,r)}
   }
   DOORS.forEach(([r,c])=>T(TILES.mat,c,r));
   for(const [k,c,r] of DECOR)T(DECO[k],c,r);
@@ -393,7 +397,7 @@ const BG=document.createElement("canvas");BG.width=W;BG.height=H;
   g.font="bold 12px sans-serif";g.textAlign="center";
   const sign=(txt,cx,cy)=>{const w=g.measureText(txt).width+14;g.fillStyle=OUT;g.fillRect(cx-w/2-2,cy-11,w+4,22);g.fillStyle="#fff8e1";g.fillRect(cx-w/2,cy-9,w,18);g.fillStyle="#7a5a3a";g.fillText(txt,cx,cy+1)};
   sign("3반 교실",6.5*TILE,5*TILE+16);sign("교무실",14.5*TILE,5*TILE+16);sign("컴퓨터실",22*TILE,5*TILE+16);
-  sign("급식실",2.5*TILE,10*TILE+16);sign("매점",15*TILE,10*TILE+16);sign("휴게 정원",22.5*TILE,10*TILE+16);
+  sign("급식실",2.5*TILE,10*TILE+16);sign("매점",15*TILE,10*TILE+16);sign("중앙 정원",22.5*TILE,10*TILE+16);
 })();
 
 // ===== 상태 =====
